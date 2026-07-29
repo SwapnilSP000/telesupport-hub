@@ -166,3 +166,8 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Local application logs and run-time profiles
+logs/
+*.log
+
