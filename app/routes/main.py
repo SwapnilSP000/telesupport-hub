@@ -457,7 +457,7 @@ def update_ticket(ticket_id):
         priority = request.form.get('priority', '').strip()
 
         if status:
-            validate_ticket_status = request.form.get('status') # Verify in helper
+            validate_ticket_status(status)
             update_ticket_status(ticket_id, status)
             logger.info(f"Agent '{session.get('agent_email')}' updated Ticket ID {ticket_id} status to '{status}'")
         

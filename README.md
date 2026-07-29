@@ -1,5 +1,15 @@
 # 🎟️ TeleSupport Hub — High-Performance Telecom Ticketing & Support Engine
 
+![TeleSupport Hub Banner](app/static/images/telesupport_hub_banner.png)
+
+## 📺 Project Video Showcase & Walkthrough
+
+Click the image below to watch the full project demonstration and deployment walkthrough on YouTube:
+
+[![TeleSupport Hub Video Showcase](https://img.youtube.com/vi/lfWXnbukZcM/maxresdefault.jpg)](https://youtu.be/lfWXnbukZcM)
+
+---
+
 TeleSupport Hub is an enterprise-grade, high-performance customer relationship management (CRM) and support ticketing platform engineered specifically for modern telecommunications operators. 
 
 Designed for high reliability, zero-downtime deployments, and defense-in-depth security, the platform is architected as an **AWS EC2-deployable, MySQL RDS-compatible** web application using **Flask, Gunicorn, and Nginx**.
@@ -150,6 +160,7 @@ TeleSupportHub/
 │
 ├── .env.example              # Sample configuration settings template
 ├── requirements.txt          # Python dependency libraries
+├── setup_db.py               # Database schema setup helper script
 ├── run.py                    # Production system runner script
 ├── gunicorn_config.py        # Gunicorn process manager rules
 ├── nginx.conf                # Nginx proxy deployment rules
@@ -158,6 +169,18 @@ TeleSupportHub/
 ├── testing.md                # Interactive manual verification manual
 └── troubleshooting.md        # Operations & Database recovery runbook
 ```
+
+---
+
+## 🛠️ Local & Production Database Setup
+
+TeleSupport Hub includes an automated self-healing database initialization utility. Once environment variables in `.env` are configured (with valid `DB_HOST`, `DB_USER`, and `DB_PASSWORD`), initialize your MySQL schema by running:
+
+```bash
+python setup_db.py
+```
+
+This script will connect to the MySQL database, create the `telesupport_db` database if it does not exist, and set up all required tables (`customers`, `purchases`, `tickets`), constraints, and performance indexes.
 
 ---
 
@@ -185,23 +208,26 @@ cp .env.example .env
 nano .env # populate secret keys, DB RDS hosts, and credentials
 chmod 600 .env
 
-# 5. Link and start Gunicorn systemd service
+# 5. Setup MySQL Database Schema
+python setup_db.py
+
+# 6. Link and start Gunicorn systemd service
 sudo cp telesupport.service /etc/systemd/system/telesupport.service
 sudo systemctl daemon-reload
 sudo systemctl enable telesupport && sudo systemctl start telesupport
 
-# 6. Deploy Nginx reverse proxy
+# 7. Deploy Nginx reverse proxy
 sudo cp nginx.conf /etc/nginx/sites-available/telesupport
 sudo ln -s /etc/nginx/sites-available/telesupport /etc/nginx/sites-enabled/
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl restart nginx
 ```
 
-For detailed deployment procedures, refer to [deployment.md](file:///d:/TeleSupportHub/deployment.md).
+For detailed deployment procedures, refer to [deployment.md](deployment.md).
 
 ---
 
 ## 🔬 Testing & Diagnostics Resources
 
-- For comprehensive testing workflows, test data, and expected outcomes, see [testing.md](file:///d:/TeleSupportHub/testing.md).
-- To troubleshoot Nginx routing issues, Gunicorn crashes, RDS database connectivity errors, or file permission locks, refer to [troubleshooting.md](file:///d:/TeleSupportHub/troubleshooting.md).
+- For comprehensive testing workflows, test data, and expected outcomes, see [testing.md](testing.md).
+- To troubleshoot Nginx routing issues, Gunicorn crashes, RDS database connectivity errors, or file permission locks, refer to [troubleshooting.md](troubleshooting.md).

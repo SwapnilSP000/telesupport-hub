@@ -12,11 +12,11 @@ To troubleshoot any service degraded state, inspect the following distinct log f
 
 | Component | Log File Path | Purpose |
 | :--- | :--- | :--- |
-| **Flask App** | `/home/ubuntu/TeleSupportHub/logs/app.log` | General application runtime profiling, requests timing, and SQL metrics |
-| **Flask App** | `/home/ubuntu/TeleSupportHub/logs/error.log` | Warning alerts and exceptions tracebacks |
-| **Flask App** | `/home/ubuntu/TeleSupportHub/logs/security.log` | Security audit alerts (failed logins, CSRF violations, unauthorized attempts) |
-| **Gunicorn** | `/home/ubuntu/TeleSupportHub/logs/gunicorn_access.log` | WSGI worker request processing history |
-| **Gunicorn** | `/home/ubuntu/TeleSupportHub/logs/gunicorn_error.log` | Gunicorn process management, worker life cycles, and failures |
+| **Flask App** | `/home/ubuntu/telesupport-hub/logs/app.log` | General application runtime profiling, requests timing, and SQL metrics |
+| **Flask App** | `/home/ubuntu/telesupport-hub/logs/error.log` | Warning alerts and exceptions tracebacks |
+| **Flask App** | `/home/ubuntu/telesupport-hub/logs/security.log` | Security audit alerts (failed logins, CSRF violations, unauthorized attempts) |
+| **Gunicorn** | `/home/ubuntu/telesupport-hub/logs/gunicorn_access.log` | WSGI worker request processing history |
+| **Gunicorn** | `/home/ubuntu/telesupport-hub/logs/gunicorn_error.log` | Gunicorn process management, worker life cycles, and failures |
 | **Nginx** | `/var/log/nginx/telesupport_access.log` | HTTP reverse proxy ingress requests and response codes |
 | **Nginx** | `/var/log/nginx/telesupport_error.log` | Nginx reverse-proxy configuration errors, upstream failures, and drops |
 
@@ -24,16 +24,16 @@ To troubleshoot any service degraded state, inspect the following distinct log f
 
 ```bash
 # 1. Watch Flask general runtime logging and database queries
-tail -f /home/ubuntu/TeleSupportHub/logs/app.log
+tail -f /home/ubuntu/telesupport-hub/logs/app.log
 
 # 2. Monitor security breach events, expired sessions, and CSRF rejects
-tail -f /home/ubuntu/TeleSupportHub/logs/security.log
+tail -f /home/ubuntu/telesupport-hub/logs/security.log
 
 # 3. Monitor runtime errors and database stack tracebacks
-tail -f /home/ubuntu/TeleSupportHub/logs/error.log
+tail -f /home/ubuntu/telesupport-hub/logs/error.log
 
 # 4. Audit real-time Gunicorn WSGI thread events
-tail -f /home/ubuntu/TeleSupportHub/logs/gunicorn_error.log
+tail -f /home/ubuntu/telesupport-hub/logs/gunicorn_error.log
 
 # 5. Follow live Nginx proxy connection requests
 sudo tail -f /var/log/nginx/telesupport_access.log
@@ -61,13 +61,13 @@ sudo journalctl -u telesupport.service -f -n 100
    sudo journalctl -u telesupport.service -n 50 --no-pager
    ```
 3. **Verify Configuration Integrity**:
-   Inspect Gunicorn configuration file `/home/ubuntu/TeleSupportHub/gunicorn_config.py`. Ensure the following bindings are correct:
+   Inspect Gunicorn configuration file `/home/ubuntu/telesupport-hub/gunicorn_config.py`. Ensure the following bindings are correct:
    - `bind = "127.0.0.1:8000"` (Never bind to a public interface directly).
    - Ensure the workers expression is mathematically valid (`(multiprocessing.cpu_count() * 2) + 1`).
 
 ### Common Root Causes & Resolutions
 - **Missing or Insecure Environment Variables**:
-  If the Gunicorn process logs `CRITICAL STARTUP FAILURE: Mandatory configuration variables are missing or insecure`, inspect `/home/ubuntu/TeleSupportHub/.env`. Ensure all database and security keys are present, and that values do not contain trailing whitespaces or fallback parameters. Refer to **Section 5** for recovery.
+  If the Gunicorn process logs `CRITICAL STARTUP FAILURE: Mandatory configuration variables are missing or insecure`, inspect `/home/ubuntu/telesupport-hub/.env`. Ensure all database and security keys are present, and that values do not contain trailing whitespaces or fallback parameters. Refer to **Section 5** for recovery.
 - **Port Collision**:
   Another process may already be listening on port 8000. Inspect and kill the stale process:
   ```bash
@@ -75,7 +75,7 @@ sudo journalctl -u telesupport.service -f -n 100
   sudo kill -9 <PID>
   ```
 - **Virtual Environment Path Errors**:
-  Inspect `/etc/systemd/system/telesupport.service`. Ensure `ExecStart` points to the correct virtual environment path: `/home/ubuntu/TeleSupportHub/venv/bin/gunicorn`.
+  Inspect `/etc/systemd/system/telesupport.service`. Ensure `ExecStart` points to the correct virtual environment path: `/home/ubuntu/telesupport-hub/venv/bin/gunicorn`.
 
 ---
 
@@ -109,8 +109,8 @@ sudo journalctl -u telesupport.service -f -n 100
   - *Resolution*: Ensure Nginx's worker user (`www-data`) has executable traversal rights down to the static directory path:
     ```bash
     chmod +x /home/ubuntu
-    chmod +x /home/ubuntu/TeleSupportHub
-    chmod -R 755 /home/ubuntu/TeleSupportHub/app/static
+    chmod +x /home/ubuntu/telesupport-hub
+    chmod -R 755 /home/ubuntu/telesupport-hub/app/static
     ```
 - **Default Port Conflict**:
   Nginx fails to launch because the default configurations are binding to port 80.
@@ -191,7 +191,7 @@ sudo journalctl -u telesupport.service -f -n 100
 ### Diagnostic & Inspection Steps
 1. Check path owner and permissions recursively:
    ```bash
-   ls -la /home/ubuntu/TeleSupportHub
+   ls -la /home/ubuntu/telesupport-hub
    ```
 
 ### Common Root Causes & Resolutions
@@ -199,16 +199,16 @@ sudo journalctl -u telesupport.service -f -n 100
   The `logs/` directory belongs to a root shell or an alternate system user, preventing Gunicorn workers (running as `ubuntu`) from accessing or writing files.
   - *Resolution*: Reset folder owner to the primary EC2 service user and web worker group recursively:
     ```bash
-    sudo chown -R ubuntu:www-data /home/ubuntu/TeleSupportHub
+    sudo chown -R ubuntu:www-data /home/ubuntu/telesupport-hub
     ```
 - **Restricted Read/Write Permissions**:
   Directory permissions are set too restrictively (e.g. `chmod 600`).
   - *Resolution*: Enforce directory permissions:
     ```bash
     # Set logs folder to allow app write operations
-    chmod -R 775 /home/ubuntu/TeleSupportHub/logs
+    chmod -R 775 /home/ubuntu/telesupport-hub/logs
     # Restrict read privileges on critical production configuration keys
-    chmod 600 /home/ubuntu/TeleSupportHub/.env
+    chmod 600 /home/ubuntu/telesupport-hub/.env
     ```
 
 ---
@@ -222,13 +222,13 @@ sudo journalctl -u telesupport.service -f -n 100
 ### Diagnostic & Inspection Steps
 1. Print active system configurations inside the EC2 environment (without printing secret credentials):
    ```bash
-   cat /home/ubuntu/TeleSupportHub/.env | grep -E "HOST|PORT|USER|NAME"
+   cat /home/ubuntu/telesupport-hub/.env | grep -E "HOST|PORT|USER|NAME"
    ```
 
 ### Common Root Causes & Resolutions
 - **Default Production Secret Key Violation**:
   The application factory detects that the configured `SECRET_KEY` equals the fallback string `'super-secret-tele-support-key-change-in-production'`.
-  - *Resolution*: Open `/home/ubuntu/TeleSupportHub/.env` using a command line editor, generate a secure random hex key using Python, and update the variable:
+  - *Resolution*: Open `/home/ubuntu/telesupport-hub/.env` using a command line editor, generate a secure random hex key using Python, and update the variable:
     ```bash
     python3 -c "import secrets; print(secrets.token_hex(24))"
     ```

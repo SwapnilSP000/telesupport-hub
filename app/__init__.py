@@ -1,6 +1,6 @@
 import os
 import time
-from flask import Flask, request, g, session
+from flask import Flask, request, g, session, flash
 from app.config import config_by_name
 from app.database.db import init_db_pool, check_db_health
 from app.utils.logger import logger

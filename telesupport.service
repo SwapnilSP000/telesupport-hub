@@ -10,14 +10,14 @@ User=ubuntu
 Group=www-data
 
 # Production Directories
-WorkingDirectory=/home/ubuntu/TeleSupportHub
+WorkingDirectory=/home/ubuntu/telesupport-hub
 
 # Set executable path bindings using Virtualenv
-Environment="PATH=/home/ubuntu/TeleSupportHub/venv/bin"
-EnvironmentFile=/home/ubuntu/TeleSupportHub/.env
+Environment="PATH=/home/ubuntu/telesupport-hub/venv/bin"
+EnvironmentFile=/home/ubuntu/telesupport-hub/.env
 
 # WSGI Startup Command
-ExecStart=/home/ubuntu/TeleSupportHub/venv/bin/gunicorn --config gunicorn_config.py run:app
+ExecStart=/home/ubuntu/telesupport-hub/venv/bin/gunicorn --config gunicorn_config.py run:app
 
 # Graceful restart and termination reloads
 ExecReload=/bin/kill -s HUP $MAINPID

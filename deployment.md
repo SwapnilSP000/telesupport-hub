@@ -40,8 +40,8 @@ sudo apt install python3-pip python3-venv git nginx build-essential libmysqlclie
 Clone the TeleSupport Hub repository to the standard home directory `/home/ubuntu/` and enter the folder:
 ```bash
 cd /home/ubuntu
-git clone https://github.com/your-username/TeleSupportHub.git
-cd TeleSupportHub
+git clone https://github.com/SwapnilSP000/telesupport-hub.git
+cd telesupport-hub
 ```
 
 ---
@@ -104,7 +104,7 @@ pip install -r requirements.txt
 ### A. Test Gunicorn Startup
 Run a quick, manual test run of the Gunicorn configuration to verify that virtualenv dependencies are loaded and database connections are validated cleanly:
 ```bash
-/home/ubuntu/TeleSupportHub/venv/bin/gunicorn --config gunicorn_config.py run:app
+/home/ubuntu/telesupport-hub/venv/bin/gunicorn --config gunicorn_config.py run:app
 ```
 *Note: If the database is unreachable, the startup verification will cleanly throw a `SystemExit` and exit. If it boots successfully, stop the test process by hitting `Ctrl + C`.*
 
@@ -181,18 +181,18 @@ Audit your production application using standard logging tools:
 
 ### A. Real-Time Application & Transaction logs
 ```bash
-tail -f /home/ubuntu/TeleSupportHub/logs/app.log
+tail -f /home/ubuntu/telesupport-hub/logs/app.log
 ```
 
 ### B. Real-Time Security & Critical Error logs
 ```bash
-tail -f /home/ubuntu/TeleSupportHub/logs/error.log
+tail -f /home/ubuntu/telesupport-hub/logs/error.log
 ```
 
 ### C. Gunicorn WSGI Thread logs
 ```bash
-tail -f /home/ubuntu/TeleSupportHub/logs/gunicorn_access.log
-tail -f /home/ubuntu/TeleSupportHub/logs/gunicorn_error.log
+tail -f /home/ubuntu/telesupport-hub/logs/gunicorn_access.log
+tail -f /home/ubuntu/telesupport-hub/logs/gunicorn_error.log
 ```
 
 ### D. Systemd Unit Daemon logs
@@ -241,4 +241,4 @@ If the health status checker (`http://your-ec2-ip/health`) reports unhealthy:
    - Verify that the RDS Security Group allows inbound port 3306 from the EC2 Security Group.
 2. **Systemd Gunicorn Crash**:
    - Check `sudo journalctl -u telesupport -n 50` to inspect Gunicorn boot trace logs.
-   - Verify that all environment variables are correctly populated in `/home/ubuntu/TeleSupportHub/.env` with no trailing spaces.
+   - Verify that all environment variables are correctly populated in `/home/ubuntu/telesupport-hub/.env` with no trailing spaces.
